@@ -1,0 +1,603 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Daftar Kelas</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        font-family: "Segoe UI", sans-serif;
+        background: #f4f6f9;
+        color: #1a1a1a;
+      }
+
+      /* ===== TAB NAVIGATION (CSS only) ===== */
+      .tab-input {
+        display: none;
+      }
+
+      #tab-table:checked ~ .nav label[for="tab-table"],
+      #tab-profile:checked ~ .nav label[for="tab-profile"] {
+        background: #e8f0fe;
+        color: #1a56db;
+        border-color: #a4bcf8;
+      }
+
+      #tab-table:checked ~ .pages #page-table {
+        display: block;
+      }
+      #tab-profile:checked ~ .pages #page-profile {
+        display: block;
+      }
+
+      .pages .page {
+        display: none;
+      }
+
+      .nav {
+        display: flex;
+        gap: 10px;
+        padding: 1.25rem 2rem;
+        background: #fff;
+        border-bottom: 1px solid #e2e6ea;
+      }
+
+      .nav label {
+        padding: 9px 22px;
+        border: 1px solid #c9d0da;
+        border-radius: 8px;
+        background: #fff;
+        color: #555;
+        cursor: pointer;
+        font-size: 14px;
+        font-weight: 500;
+      }
+
+      .nav label:hover {
+        background: #f4f6f9;
+      }
+
+      .page {
+        padding: 2rem;
+      }
+
+      .page-title {
+        font-size: 20px;
+        font-weight: 600;
+        margin-bottom: 1.25rem;
+      }
+
+      /* ===== TABLE ===== */
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        background: #fff;
+        border: 1px solid #e2e6ea;
+        border-radius: 12px;
+        overflow: hidden;
+        font-size: 14px;
+      }
+
+      thead {
+        background: #f8f9fb;
+      }
+
+      th {
+        padding: 12px 16px;
+        text-align: left;
+        font-size: 12px;
+        font-weight: 700;
+        color: #777;
+        border-bottom: 1px solid #e2e6ea;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+      }
+
+      td {
+        padding: 11px 16px;
+        border-bottom: 1px solid #f0f2f5;
+      }
+
+      tr:last-child td {
+        border-bottom: none;
+      }
+      tr:hover td {
+        background: #f8f9fb;
+      }
+      tr.highlight td {
+        background: #fffbea;
+      }
+
+      .badge {
+        display: inline-block;
+        padding: 3px 11px;
+        border-radius: 99px;
+        font-size: 11px;
+        font-weight: 600;
+      }
+
+      .badge-l {
+        background: #e8f0fe;
+        color: #1a56db;
+      }
+      .badge-p {
+        background: #fde8f0;
+        color: #c81e6b;
+      }
+      .badge-aktif {
+        background: #e6f4ea;
+        color: #1e7e34;
+      }
+      .badge-star {
+        background: #fff3cd;
+        color: #856404;
+        margin-left: 6px;
+      }
+
+      /* ===== PROFILE ===== */
+      .profile-wrap {
+        max-width: 500px;
+        margin: 0 auto;
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+      }
+
+      .info-card {
+        background: #fff;
+        border: 1px solid #e2e6ea;
+        border-radius: 12px;
+        padding: 1.25rem 1.5rem;
+      }
+
+      .avatar-section {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 1.75rem 1.5rem 1.25rem;
+      }
+
+      .avatar {
+        width: 100px;
+        height: 100px;
+        border-radius: 50%;
+        border: 3px solid #a4bcf8;
+        background: #e8f0fe;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 30px;
+        font-weight: 700;
+        color: #1a56db;
+        margin-bottom: 1rem;
+        overflow: hidden;
+      }
+
+      .avatar img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        border-radius: 50%;
+      }
+
+      .profile-name {
+        font-size: 20px;
+        font-weight: 700;
+        text-align: center;
+      }
+
+      .profile-sub {
+        font-size: 13px;
+        color: #888;
+        text-align: center;
+        margin-top: 4px;
+      }
+
+      .card-title {
+        font-size: 11px;
+        font-weight: 700;
+        color: #999;
+        text-transform: uppercase;
+        letter-spacing: 0.07em;
+        margin-bottom: 12px;
+      }
+
+      .info-row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 10px 0;
+        border-bottom: 1px solid #f0f2f5;
+      }
+
+      .info-row:last-child {
+        border-bottom: none;
+        padding-bottom: 0;
+      }
+
+      .info-icon {
+        width: 36px;
+        height: 36px;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+        flex-shrink: 0;
+      }
+
+      .icon-geo {
+        background: #fde8e8;
+      }
+      .icon-cal {
+        background: #e6f4ea;
+      }
+      .icon-wa {
+        background: #e6f4ea;
+      }
+      .icon-ig {
+        background: #fff3e8;
+      }
+
+      .info-label {
+        font-size: 11px;
+        color: #999;
+        margin-bottom: 2px;
+      }
+      .info-val {
+        font-size: 14px;
+        font-weight: 500;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Radio inputs untuk kontrol tab -->
+    <input class="tab-input" type="radio" id="tab-table" name="tab" checked />
+    <input class="tab-input" type="radio" id="tab-profile" name="tab" />
+
+    <!-- Navigasi -->
+    <div class="nav">
+      <label for="tab-table">📋 Daftar Kelas</label>
+      <label for="tab-profile">👤 Profil Razi</label>
+    </div>
+
+    <!-- Konten halaman -->
+    <div class="pages">
+      <!-- PAGE 1: TABEL -->
+      <div id="page-table" class="page">
+        <p class="page-title">Daftar Anggota Kelas</p>
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>NIS</th>
+              <th>Nama Siswa</th>
+              <th>Jenis Kelamin</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>1</td>
+              <td><b>20346</b></td>
+              <td>Ahmad Fauzi</td>
+              <td><span class="badge badge-l">Laki-laki</span></td>
+              <td><span class="badge badge-aktif">Aktif</span></td>
+            </tr>
+            <tr class="highlight">
+              <td>2</td>
+              <td><b>20347</b></td>
+              <td>
+                Razi Nazil Alghifari
+                <span class="badge badge-star">★ Profil</span>
+              </td>
+              <td><span class="badge badge-l">Laki-laki</span></td>
+              <td><span class="badge badge-aktif">Aktif</span></td>
+            </tr>
+            <tr>
+              <td>3</td>
+              <td><b>20348</b></td>
+              <td>Budi Santoso</td>
+              <td><span class="badge badge-l">Laki-laki</span></td>
+              <td><span class="badge badge-aktif">Aktif</span></td>
+            </tr>
+            <tr>
+              <td>4</td>
+              <td><b>20349</b></td>
+              <td>Citra Dewi</td>
+              <td><span class="badge badge-p">Perempuan</span></td>
+              <td><span class="badge badge-aktif">Aktif</span></td>
+            </tr>
+            <tr>
+              <td>5</td>
+              <td><b>20350</b></td>
+              <td>Dian Pratama</td>
+              <td><span class="badge badge-l">Laki-laki</span></td>
+              <td><span class="badge badge-aktif">Aktif</span></td>
+            </tr>
+            <tr>
+              <td>6</td>
+              <td><b>20351</b></td>
+              <td>Eka Rahayu</td>
+              <td><span class="badge badge-p">Perempuan</span></td>
+              <td><span class="badge badge-aktif">Aktif</span></td>
+            </tr>
+            <tr>
+              <td>7</td>
+              <td><b>20352</b></td>
+              <td>Fajar Nugroho</td>
+              <td><span class="badge badge-l">Laki-laki</span></td>
+              <td><span class="badge badge-aktif">Aktif</span></td>
+            </tr>
+            <tr>
+              <td>8</td>
+              <td><b>20353</b></td>
+              <td>Gita Puspita</td>
+              <td><span class="badge badge-p">Perempuan</span></td>
+              <td><span class="badge badge-aktif">Aktif</span></td>
+            </tr>
+            <tr>
+              <td>9</td>
+              <td><b>20354</b></td>
+              <td>Hendra Wijaya</td>
+              <td><span class="badge badge-l">Laki-laki</span></td>
+              <td><span class="badge badge-aktif">Aktif</span></td>
+            </tr>
+            <tr>
+              <td>10</td>
+              <td><b>20355</b></td>
+              <td>Indah Lestari</td>
+              <td><span class="badge badge-p">Perempuan</span></td>
+              <td><span class="badge badge-aktif">Aktif</span></td>
+            </tr>
+            <tr>
+              <td>11</td>
+              <td><b>20356</b></td>
+              <td>Joko Susilo</td>
+              <td><span class="badge badge-l">Laki-laki</span></td>
+              <td><span class="badge badge-aktif">Aktif</span></td>
+            </tr>
+            <tr>
+              <td>12</td>
+              <td><b>20357</b></td>
+              <td>Kirana Sari</td>
+              <td><span class="badge badge-p">Perempuan</span></td>
+              <td><span class="badge badge-aktif">Aktif</span></td>
+            </tr>
+            <tr>
+              <td>13</td>
+              <td><b>20358</b></td>
+              <td>Lukman Hakim</td>
+              <td><span class="badge badge-l">Laki-laki</span></td>
+              <td><span class="badge badge-aktif">Aktif</span></td>
+            </tr>
+            <tr>
+              <td>14</td>
+              <td><b>20359</b></td>
+              <td>Maya Anggraini</td>
+              <td><span class="badge badge-p">Perempuan</span></td>
+              <td><span class="badge badge-aktif">Aktif</span></td>
+            </tr>
+            <tr>
+              <td>15</td>
+              <td><b>20360</b></td>
+              <td>Naufal Rizki</td>
+              <td><span class="badge badge-l">Laki-laki</span></td>
+              <td><span class="badge badge-aktif">Aktif</span></td>
+            </tr>
+            <tr>
+              <td>16</td>
+              <td><b>20361</b></td>
+              <td>Oktavia Putri</td>
+              <td><span class="badge badge-p">Perempuan</span></td>
+              <td><span class="badge badge-aktif">Aktif</span></td>
+            </tr>
+            <tr>
+              <td>17</td>
+              <td><b>20362</b></td>
+              <td>Pandu Wicaksono</td>
+              <td><span class="badge badge-l">Laki-laki</span></td>
+              <td><span class="badge badge-aktif">Aktif</span></td>
+            </tr>
+            <tr>
+              <td>18</td>
+              <td><b>20363</b></td>
+              <td>Qonita Azzahra</td>
+              <td><span class="badge badge-p">Perempuan</span></td>
+              <td><span class="badge badge-aktif">Aktif</span></td>
+            </tr>
+            <tr>
+              <td>19</td>
+              <td><b>20364</b></td>
+              <td>Rizal Maulana</td>
+              <td><span class="badge badge-l">Laki-laki</span></td>
+              <td><span class="badge badge-aktif">Aktif</span></td>
+            </tr>
+            <tr>
+              <td>20</td>
+              <td><b>20365</b></td>
+              <td>Siti Nurhaliza</td>
+              <td><span class="badge badge-p">Perempuan</span></td>
+              <td><span class="badge badge-aktif">Aktif</span></td>
+            </tr>
+            <tr>
+              <td>21</td>
+              <td><b>20366</b></td>
+              <td>Tri Wahyudi</td>
+              <td><span class="badge badge-l">Laki-laki</span></td>
+              <td><span class="badge badge-aktif">Aktif</span></td>
+            </tr>
+            <tr>
+              <td>22</td>
+              <td><b>20367</b></td>
+              <td>Usman Efendi</td>
+              <td><span class="badge badge-l">Laki-laki</span></td>
+              <td><span class="badge badge-aktif">Aktif</span></td>
+            </tr>
+            <tr>
+              <td>23</td>
+              <td><b>20368</b></td>
+              <td>Vina Rahmawati</td>
+              <td><span class="badge badge-p">Perempuan</span></td>
+              <td><span class="badge badge-aktif">Aktif</span></td>
+            </tr>
+            <tr>
+              <td>24</td>
+              <td><b>20369</b></td>
+              <td>Wahyu Hidayat</td>
+              <td><span class="badge badge-l">Laki-laki</span></td>
+              <td><span class="badge badge-aktif">Aktif</span></td>
+            </tr>
+            <tr>
+              <td>25</td>
+              <td><b>20370</b></td>
+              <td>Xena Maharani</td>
+              <td><span class="badge badge-p">Perempuan</span></td>
+              <td><span class="badge badge-aktif">Aktif</span></td>
+            </tr>
+            <tr>
+              <td>26</td>
+              <td><b>20371</b></td>
+              <td>Yoga Prasetyo</td>
+              <td><span class="badge badge-l">Laki-laki</span></td>
+              <td><span class="badge badge-aktif">Aktif</span></td>
+            </tr>
+            <tr>
+              <td>27</td>
+              <td><b>20372</b></td>
+              <td>Zahra Aulia</td>
+              <td><span class="badge badge-p">Perempuan</span></td>
+              <td><span class="badge badge-aktif">Aktif</span></td>
+            </tr>
+            <tr>
+              <td>28</td>
+              <td><b>20373</b></td>
+              <td>Andi Kurniawan</td>
+              <td><span class="badge badge-l">Laki-laki</span></td>
+              <td><span class="badge badge-aktif">Aktif</span></td>
+            </tr>
+            <tr>
+              <td>29</td>
+              <td><b>20374</b></td>
+              <td>Bella Safitri</td>
+              <td><span class="badge badge-p">Perempuan</span></td>
+              <td><span class="badge badge-aktif">Aktif</span></td>
+            </tr>
+            <tr>
+              <td>30</td>
+              <td><b>20375</b></td>
+              <td>Chandra Gunawan</td>
+              <td><span class="badge badge-l">Laki-laki</span></td>
+              <td><span class="badge badge-aktif">Aktif</span></td>
+            </tr>
+            <tr>
+              <td>31</td>
+              <td><b>20376</b></td>
+              <td>Dinda Permata</td>
+              <td><span class="badge badge-p">Perempuan</span></td>
+              <td><span class="badge badge-aktif">Aktif</span></td>
+            </tr>
+            <tr>
+              <td>32</td>
+              <td><b>20377</b></td>
+              <td>Erlan Saputra</td>
+              <td><span class="badge badge-l">Laki-laki</span></td>
+              <td><span class="badge badge-aktif">Aktif</span></td>
+            </tr>
+            <tr>
+              <td>33</td>
+              <td><b>20378</b></td>
+              <td>Fani Oktaviani</td>
+              <td><span class="badge badge-p">Perempuan</span></td>
+              <td><span class="badge badge-aktif">Aktif</span></td>
+            </tr>
+            <tr>
+              <td>34</td>
+              <td><b>20379</b></td>
+              <td>Gilang Ramadan</td>
+              <td><span class="badge badge-l">Laki-laki</span></td>
+              <td><span class="badge badge-aktif">Aktif</span></td>
+            </tr>
+            <tr>
+              <td>35</td>
+              <td><b>20380</b></td>
+              <td>Hana Pertiwi</td>
+              <td><span class="badge badge-p">Perempuan</span></td>
+              <td><span class="badge badge-aktif">Aktif</span></td>
+            </tr>
+            <tr>
+              <td>36</td>
+              <td><b>20381</b></td>
+              <td>Ivan Setyawan</td>
+              <td><span class="badge badge-l">Laki-laki</span></td>
+              <td><span class="badge badge-aktif">Aktif</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- PAGE 2: PROFIL -->
+      <div id="page-profile" class="page">
+        <p class="page-title">Profil Siswa</p>
+        <div class="profile-wrap">
+          <!-- Avatar & Nama -->
+          <div class="info-card" style="padding: 0">
+            <div class="avatar-section">
+              <div class="avatar">RN</div>
+              <!-- Untuk pakai foto: hapus div.avatar di atas, ganti dengan:
+          <div class="avatar"><img src="foto.jpg" alt="Foto Razi"></div> -->
+              <p class="profile-name">Razi Nazil Alghifari</p>
+              <p class="profile-sub">NIS 20347 &middot; Anggota Kelas</p>
+            </div>
+          </div>
+
+          <!-- Data Diri -->
+          <div class="info-card">
+            <p class="card-title">Data Diri</p>
+            <div class="info-row">
+              <div class="info-icon icon-geo">📍</div>
+              <div>
+                <p class="info-label">Alamat</p>
+                <p class="info-val">
+                  Jl. Merdeka No. 12, Purwokerto, Jawa Tengah
+                </p>
+              </div>
+            </div>
+            <div class="info-row">
+              <div class="info-icon icon-cal">📅</div>
+              <div>
+                <p class="info-label">Tanggal Lahir</p>
+                <p class="info-val">15 Agustus 2007</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Media Sosial -->
+          <div class="info-card">
+            <p class="card-title">Media Sosial</p>
+            <div class="info-row">
+              <div class="info-icon icon-wa">💬</div>
+              <div>
+                <p class="info-label">WhatsApp</p>
+                <p class="info-val">+62 812-3456-7890</p>
+              </div>
+            </div>
+            <div class="info-row">
+              <div class="info-icon icon-ig">📸</div>
+              <div>
+                <p class="info-label">Instagram</p>
+                <p class="info-val">@razi.nazil</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>
